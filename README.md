@@ -1,23 +1,25 @@
 # CopyShot
 
-App de barra de menus para macOS: quando um screenshot é salvo (`⌘⇧3`, `⌘⇧4`, `⌘⇧5`), uma pequena janela aparece no canto inferior direito com a miniatura e os botões **Copiar**, **Abrir** e **Fechar**.
+A macOS menu bar app: when a screenshot is saved (`⌘⇧3`, `⌘⇧4`, `⌘⇧5`), a small window appears in the bottom-right corner with a thumbnail and three buttons: **Copy**, **Open** and **Close**.
 
-Swift + SwiftUI, sem dependências externas, sem rede e **sem permissão de Gravação de Tela**.
+Swift + SwiftUI, no external dependencies, no network access and **no Screen Recording permission**.
 
-## Requisitos
+> The app's interface is in Brazilian Portuguese. Labels below are shown as they appear in the app, with the English meaning in parentheses.
 
-- macOS 13 ou mais novo
-- Xcode ou apenas as Command Line Tools (`xcode-select --install`), com Swift 5.9+
+## Requirements
 
-## Gerar o `.app`
+- macOS 13 or later
+- Xcode or just the Command Line Tools (`xcode-select --install`), with Swift 5.9+
+
+## Build the `.app`
 
 ```bash
 ./scripts/build-app.sh
 ```
 
-O resultado fica em `dist/CopyShot.app`, compilado para a arquitetura do Mac que rodou o script.
+The result is `dist/CopyShot.app`, compiled for the architecture of the Mac that ran the script.
 
-## Instalar e abrir
+## Install and open
 
 ```bash
 cp -R dist/CopyShot.app /Applications/
@@ -27,76 +29,77 @@ cp -R dist/CopyShot.app /Applications/
 open /Applications/CopyShot.app
 ```
 
-O ícone (visor de câmera) aparece na barra de menus; nada aparece no Dock.
+A camera viewfinder icon appears in the menu bar; nothing appears in the Dock.
 
-**Primeira execução:** se a pasta de screenshots for protegida (Mesa, Documentos, Downloads, Dropbox, iCloud), o macOS pede autorização de acesso a arquivos. Clique em **Permitir**. Se negar, o menu mostra "Sem acesso à pasta"; use **Escolher pasta…** ou libere em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas.
+**First run:** if your screenshot folder is protected (Desktop, Documents, Downloads, Dropbox, iCloud), macOS asks for file access. Click **Allow**. If you deny it, the menu shows "Sem acesso à pasta" (no access to the folder); use **Escolher pasta…** (Choose folder…) or grant access in System Settings → Privacy & Security → Files & Folders.
 
 ## Menu
 
-| Item | Função |
+| Item | What it does |
 |---|---|
-| Pasta: … | Pasta monitorada |
-| Escolher pasta… | Monitorar outra pasta |
-| Usar pasta de screenshots do macOS | Voltar à pasta configurada no sistema (`⌘⇧5` → Opções) |
-| Abrir pasta no Finder | |
-| Monitorar screenshots | Pausar e retomar |
-| Iniciar no login | Registra o app com `ServiceManagement`. Instale em `/Applications` antes |
-| Mostrar último screenshot | Reabre a janela |
-| Encerrar CopyShot | |
+| Pasta: … (Folder) | Shows the watched folder |
+| Escolher pasta… (Choose folder…) | Watch a different folder |
+| Usar pasta de screenshots do macOS (Use the macOS screenshot folder) | Go back to the folder configured in the system (`⌘⇧5` → Options) |
+| Abrir pasta no Finder (Open folder in Finder) | Opens the watched folder |
+| Monitorar screenshots (Watch screenshots) | Pause and resume |
+| Iniciar no login (Launch at login) | Registers the app through `ServiceManagement`. Install it in `/Applications` first |
+| Mostrar último screenshot (Show last screenshot) | Reopens the window |
+| Encerrar CopyShot (Quit CopyShot) | Quits the app |
 
-## Comportamento
+## Behavior
 
-- A janela não rouba o foco do app em uso e some após **10 s**. O ponteiro sobre ela pausa a contagem; ao sair, recomeça.
-- **Copiar** põe a imagem (PNG, com TIFF sob demanda) na área de transferência, nunca o caminho. A janela continua aberta.
-- **Abrir** abre no Pré-Visualização e fecha a janela.
-- Os arquivos nunca são movidos, alterados ou apagados.
-- Um novo screenshot substitui o conteúdo da janela. Com vários monitores, `⌘⇧3` mostra o primeiro arquivo (tela principal).
+- The window does not steal focus from the app you are using and disappears after **10 s**. Hovering over it pauses the countdown, which restarts when the pointer leaves.
+- **Copiar** (Copy) puts the image itself on the clipboard (PNG, with TIFF on demand), never the file path. The window stays open.
+- **Abrir** (Open) opens the image in Preview and closes the window.
+- **Fechar** (Close) dismisses the window.
+- Files are never moved, modified or deleted.
+- A newer screenshot replaces the content of the window. With multiple displays, `⌘⇧3` shows the first file (main display).
 
-### O que conta como screenshot
+### What counts as a screenshot
 
-1. Imagem (`png`, `jpg`, `heic`, `tiff`, `gif`, `bmp`, `pdf`) criada ou modificada há menos de 2 minutos; e
-2. com o atributo que o próprio macOS grava (`kMDItemIsScreenCapture`) ou, se a pasta perder atributos, com o nome nativo com data e hora (`Captura de Tela 2026-12-05 às 20.18.33.png`, `Screenshot …` etc.).
+1. An image (`png`, `jpg`, `heic`, `tiff`, `gif`, `bmp`, `pdf`) created or modified less than 2 minutes ago; and
+2. carrying the attribute macOS itself writes (`kMDItemIsScreenCapture`) or, if the folder strips attributes, having the native name with date and time (`Screenshot 2026-12-05 at 20.18.33.png`, `Captura de Tela …` and other localized variants).
 
-Arquivos já existentes, temporários ocultos, renomeações, cópias e regravações não geram nova janela.
+Existing files, hidden temporary files, renames, copies and re-saves do not open a new window.
 
-## Bom saber
+## Good to know
 
-- **Atraso de ~5 s:** com a miniatura flutuante nativa ligada, o macOS só grava o arquivo quando ela some. Para a janela aparecer na hora: `⌘⇧5` → Opções → desmarque **Mostrar Miniatura Flutuante**.
-- Atalhos com `⌃` (`⌘⌃⇧3`/`4`) copiam direto para a área de transferência, sem arquivo, então não abrem a janela.
-- A assinatura é local (ad-hoc). Depois de recompilar, o macOS pode pedir de novo o acesso à pasta. Em outro Mac, compile lá (ou assine e notarize com uma conta de desenvolvedor).
+- **~5 s delay:** while the native floating thumbnail is enabled, macOS only writes the file after the thumbnail goes away. To get the window right away: `⌘⇧5` → Options → uncheck **Show Floating Thumbnail**.
+- Shortcuts that include `⌃` (`⌘⌃⇧3`/`4`) copy straight to the clipboard without creating a file, so they do not open the window.
+- The app is signed locally (ad-hoc). After rebuilding, macOS may ask for folder access again. For another Mac, build it there (or sign and notarize it with a developer account).
 
-## Testes
+## Tests
 
-Unidade e integração (detecção, duplicatas, área de transferência, eventos reais de pasta):
+Unit and integration tests (detection, duplicates, clipboard, real folder events):
 
 ```bash
 ./scripts/test.sh
 ```
 
-Incluindo a janela real e cliques nos botões (ela pisca na tela por ~10 s; não mexa o mouse no canto inferior direito):
+Including the real window and button clicks (it flashes on screen for ~10 s; keep the mouse away from the bottom-right corner):
 
 ```bash
 COPYSHOT_GUI_TESTS=1 ./scripts/test.sh
 ```
 
-Acrescente `COPYSHOT_REAL_PREVIEW=1` para também abrir o Pré-Visualização de verdade.
+Add `COPYSHOT_REAL_PREVIEW=1` to also open the real Preview app.
 
-Ponta a ponta no `.app` (usa pasta temporária; encerre o CopyShot antes):
+End-to-end test on the `.app` (uses a temporary folder; quit CopyShot first):
 
 ```bash
 ./scripts/test-e2e.sh
 ```
 
-## Estrutura
+## Project layout
 
 ```
-Sources/CopyShotCore/   detecção, monitor da pasta (DispatchSource), imagem/área de transferência, contagem
-Sources/CopyShot/       MenuBarExtra, NSPanel flutuante, interface SwiftUI, início no login
-Resources/Info.plist    LSUIElement (sem Dock) e textos de permissão
-scripts/                build do .app e testes
-Tests/                  testes (Swift Testing)
+Sources/CopyShotCore/   detection, folder watcher (DispatchSource), image/clipboard, countdown
+Sources/CopyShot/       MenuBarExtra, floating NSPanel, SwiftUI interface, launch at login
+Resources/Info.plist    LSUIElement (no Dock icon) and permission prompts
+scripts/                .app build and tests
+Tests/                  tests (Swift Testing)
 ```
 
-## Desinstalar
+## Uninstall
 
-Desmarque **Iniciar no login**, encerre o app e apague `/Applications/CopyShot.app`.
+Uncheck **Iniciar no login** (Launch at login), quit the app and delete `/Applications/CopyShot.app`.
